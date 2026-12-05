@@ -1,26 +1,44 @@
 
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using SakeenahWeb.Models;
+using SakeenahWeb.Data;
 
 namespace SakeenahWeb.Controllers;
 
 public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
+    private readonly ApplicationDbContext _context;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(ILogger<HomeController> logger,
+                          ApplicationDbContext context)
     {
         _logger = logger;
+        _context = context;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        // Read language from cookies
+        // Read language cookie
         ViewData["Language"] = Request.Cookies["Language"] ?? "en";
 
         // Retrieve selected emotion from session
-        ViewData["SelectedEmotion"] = HttpContext.Session.GetString("SelectedEmotion");
+        string? emotion = HttpContext.Session.GetString("SelectedEmotion");
+
+        ViewData["SelectedEmotion"] = emotion;
+
+        // Retrieve duas from database
+        var query = _context.Set<Dua>().AsQueryable();
+
+        // Search duas by selected emotion
+        if (!string.IsNullOrEmpty(emotion))
+        {
+            query = query.Where(d => d.Emotion.ToLower() == emotion);
+        }
+
+        ViewData["Duas"] = await query.ToListAsync();
 
         return View();
     }
@@ -54,7 +72,6 @@ public class HomeController : Controller
             return BadRequest("Invalid emotion");
         }
 
-        // Save selected emotion in session
         HttpContext.Session.SetString("SelectedEmotion", emotion);
 
         return RedirectToAction("Index");

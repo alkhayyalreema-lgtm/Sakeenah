@@ -3,6 +3,9 @@
     Layout = "_SakeenahLayout";
     ViewData["Title"] = "Home";
     ViewData["BodyClass"] = "home-page";
+
+    var selectedEmotion = ViewData["SelectedEmotion"]?.ToString();
+    var duas = ViewData["Duas"] as List<SakeenahWeb.Models.Dua>;
 }
 
 @section Styles {
@@ -16,6 +19,7 @@
 }
 
 <section id="welcome" class="hero-section">
+
     <div class="hero-label-position">
         <span class="hero-label">A Moment of Peace</span>
     </div>
@@ -23,80 +27,115 @@
     <h2>Find Comfort Through Remembrance</h2>
 
     <p class="home-subtitle">
-    @if (ViewData["Language"]?.ToString() == "ar")
-    {
-        <span dir="rtl">
-            مرحبًا بك في سكينة، مساحة هادئة لاستكشاف الأدعية والأذكار والسنن.
-        </span>
-    }
-    else
-    {
-        <span>
-            Welcome to Sakeenah, a peaceful space to explore Duas, Adhkar, and Sunnah.
-        </span>
-    }
-</p>
-<form asp-controller="Home" asp-action="SetLanguage" method="post">
+        @if (ViewData["Language"]?.ToString() == "ar")
+        {
+            <span dir="rtl">
+                مرحبًا بك في سكينة، مساحة هادئة لاستكشاف الأدعية والأذكار والسنن.
+            </span>
+        }
+        else
+        {
+            <span>
+                Welcome to Sakeenah, a peaceful space to explore Duas, Adhkar, and Sunnah.
+            </span>
+        }
+    </p>
 
-    <div class="emotion-buttons">
+    <form asp-controller="Home" asp-action="SetLanguage" method="post">
 
-        <button type="submit" name="language" value="en" class="emotion-button">
-            English
-        </button>
+        <div class="emotion-buttons">
 
-        <button type="submit" name="language" value="ar" class="emotion-button">
-            العربية
-        </button>
+            <button type="submit" name="language" value="en" class="emotion-button">
+                English
+            </button>
 
-    </div>
+            <button type="submit" name="language" value="ar" class="emotion-button">
+                العربية
+            </button>
 
-</form>
+        </div>
+
+    </form>
+
 </section>
 
 <section id="emotions" class="content-card">
+
     <h2>How Are You Feeling Today?</h2>
 
     <p>Select an emotion to discover a Dua.</p>
 
     <form asp-controller="Home" asp-action="SelectEmotion" method="post">
 
-    <div class="emotion-buttons">
+        <div class="emotion-buttons">
 
-        <button type="submit" name="emotion" value="sad" class="emotion-button">Sad</button>
+            <button type="submit" name="emotion" value="sad" class="emotion-button">
+                Sad
+            </button>
 
-        <button type="submit" name="emotion" value="anxious" class="emotion-button">Anxious</button>
+            <button type="submit" name="emotion" value="anxious" class="emotion-button">
+                Anxious
+            </button>
 
-        <button type="submit" name="emotion" value="grateful" class="emotion-button">Grateful</button>
+            <button type="submit" name="emotion" value="grateful" class="emotion-button">
+                Grateful
+            </button>
 
-        <button type="submit" name="emotion" value="happy" class="emotion-button">Happy</button>
+            <button type="submit" name="emotion" value="happy" class="emotion-button">
+                Happy
+            </button>
 
-    </div>
+        </div>
 
-</form>
-@if (ViewData["SelectedEmotion"] != null)
-{
-    <p>You selected: @ViewData["SelectedEmotion"]</p>
-}
+    </form>
+
+    @if (!string.IsNullOrEmpty(selectedEmotion))
+    {
+        <p>You selected: @selectedEmotion</p>
+    }
 
     <table width="100%">
         <tr>
-            <td id="image-cell" width="30%" style="display: none;">
-                <img id="emotion-image"
-                     alt="Emotion illustration"
-                     width="140"
-                     style="display: none;">
-            </td>
+
+            @if (!string.IsNullOrEmpty(selectedEmotion))
+            {
+                <td width="30%">
+                    <img src="@($"/images/{selectedEmotion}.png")"
+                         alt="Emotion illustration"
+                         width="140">
+                </td>
+            }
 
             <td>
                 <div id="dua-result" class="dua-result">
-                    <p>Your Dua will appear here.</p>
+
+                    @if (duas != null && duas.Count > 0)
+                    {
+                        foreach (var dua in duas)
+                        {
+                            <h3 dir="rtl">@dua.ArabicText</h3>
+                            <p>Source: @dua.Source</p>
+                        }
+                    }
+                    else if (string.IsNullOrEmpty(selectedEmotion))
+                    {
+                        <p>Your Dua will appear here.</p>
+                    }
+                    else
+                    {
+                        <p>No duas found for this emotion.</p>
+                    }
+
                 </div>
             </td>
+
         </tr>
     </table>
+
 </section>
 
 <section id="adhkar" class="content-card">
+
     <h2>Daily Adhkar | الأذكار اليومية</h2>
 
     <p>
@@ -113,35 +152,48 @@
 
     <button type="button" class="adhkar-button"
             onclick="showAdhkarChecklist()">
+
         My Daily Adhkar Checklist
+
         <span id="adhkar-arrow" class="adhkar-arrow">▼</span>
+
     </button>
 
-    <div id="adhkar-checklist" class="adhkar-checklist" style="display: none;"></div>
+    <div id="adhkar-checklist"
+         class="adhkar-checklist"
+         style="display: none;">
+    </div>
 
     <h3>Daily Remembrance Guide</h3>
 
     <table class="adhkar-table">
+
         <tr>
             <th>Time</th>
             <th>Adhkar</th>
         </tr>
+
         <tr>
             <td>Morning</td>
             <td>Morning Adhkar</td>
         </tr>
+
         <tr>
             <td>Evening</td>
             <td>Evening Adhkar</td>
         </tr>
+
         <tr>
             <td>Before Sleep</td>
             <td>Sleeping Adhkar</td>
         </tr>
+
     </table>
+
 </section>
 
 <section id="sunnah" class="content-card">
+
     <h2>Daily Sunnah | السنن اليومية</h2>
 
     <p>
@@ -156,16 +208,21 @@
     </ul>
 
     <article class="content-card">
+
         <h3 id="sunnah-title">Sunnah Spotlight</h3>
+
         <p>
             Begin your meals by saying Bismillah.
             This is a simple Sunnah that we can
             practice every day.
         </p>
+
     </article>
+
 </section>
 
 @section Scripts {
+
     <script src="/js/script.js"></script>
 
     <script>
@@ -173,10 +230,4 @@
             "Sunnah Spotlight - Daily Reminder";
     </script>
 
-    @if (ViewData["SelectedEmotion"] != null)
-    {
-        <script>
-            showDua('@ViewData["SelectedEmotion"]');
-        </script>
-    }
 }
