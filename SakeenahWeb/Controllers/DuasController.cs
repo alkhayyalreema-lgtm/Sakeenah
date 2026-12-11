@@ -1,5 +1,6 @@
 
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SakeenahWeb.Models;
 using SakeenahWeb.Data;
@@ -14,7 +15,7 @@ public class DuasController : Controller
     }
 
     // GET: DUAS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         return View(await _context.Dua.ToListAsync());
     }
@@ -29,6 +30,7 @@ public class DuasController : Controller
 
         var dua = await _context.Dua
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (dua == null)
         {
             return NotFound();
@@ -38,14 +40,14 @@ public class DuasController : Controller
     }
 
     // GET: DUAS/Create
+    [Authorize]
     public IActionResult Create()
     {
         return View();
     }
 
     // POST: DUAS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Id,Emotion,ArabicText,Source")] Dua dua)
@@ -56,10 +58,12 @@ public class DuasController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+
         return View(dua);
     }
 
     // GET: DUAS/Edit/5
+    [Authorize]
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -68,16 +72,17 @@ public class DuasController : Controller
         }
 
         var dua = await _context.Dua.FindAsync(id);
+
         if (dua == null)
         {
             return NotFound();
         }
+
         return View(dua);
     }
 
     // POST: DUAS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    [Authorize]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? id, [Bind("Id,Emotion,ArabicText,Source")] Dua dua)
@@ -105,12 +110,15 @@ public class DuasController : Controller
                     throw;
                 }
             }
+
             return RedirectToAction(nameof(Index));
         }
+
         return View(dua);
     }
 
     // GET: DUAS/Delete/5
+    [Authorize]
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -120,6 +128,7 @@ public class DuasController : Controller
 
         var dua = await _context.Dua
             .FirstOrDefaultAsync(m => m.Id == id);
+
         if (dua == null)
         {
             return NotFound();
@@ -129,11 +138,13 @@ public class DuasController : Controller
     }
 
     // POST: DUAS/Delete/5
+    [Authorize]
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
         var dua = await _context.Dua.FindAsync(id);
+
         if (dua != null)
         {
             _context.Dua.Remove(dua);
