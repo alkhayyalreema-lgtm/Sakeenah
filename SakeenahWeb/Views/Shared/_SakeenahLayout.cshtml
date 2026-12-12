@@ -27,10 +27,21 @@
 
         <nav class="navbar">
             <a class="nav-link" href="/Home/Index">Home</a>
-            <a class="nav-link" href="/Identity/Account/Login">Login</a>
-            <a class="nav-link" href="/Identity/Account/Register">Sign Up</a>
+            @if (!User.Identity.IsAuthenticated)
+            {
+                <a class="nav-link" href="/Identity/Account/Login">Login</a>
+                <a class="nav-link" href="/Identity/Account/Register">Sign Up</a>
+            }
             <a class="nav-link" href="/Home/About">About Us</a>
             <a class="nav-link" href="/Home/Index#adhkar">Daily Adhkar</a>
+            @if (User.Identity.IsAuthenticated)
+            {
+                <span class="nav-link">Hi, User</span>
+            }
+            else
+            {
+                <span class="nav-link">Hi, Guest</span>
+            }
         </nav>
     </header>
 
